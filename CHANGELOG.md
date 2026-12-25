@@ -9,6 +9,8 @@ a Changelog, and release versions follow Semantic Versioning.
 
 ### Fixed
 
+- The ARM64 Android app can now load its Rust library on devices with 16 KiB
+  memory pages. The previous APK could install but fail to hide or open messages.
 - The browser worker now receives its first request even when WebAssembly is
   still loading. Previously an operation could leave its button disabled.
 - Switching between text and file input shows only the selected field.

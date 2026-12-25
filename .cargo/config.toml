@@ -1,2 +1,9 @@
 [alias]
 xtask = "run --package xtask --"
+
+# NDK r27 defaults to 4 KiB. Align the ARM64 library for both Android page sizes.
+[target.aarch64-linux-android]
+rustflags = [
+    "-C", "link-arg=-Wl,-z,max-page-size=16384",
+    "-C", "link-arg=-Wl,-z,common-page-size=16384",
+]

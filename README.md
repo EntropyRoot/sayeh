@@ -98,6 +98,7 @@ MSRV is Rust 1.85. Building the Android APK:
 ```bash
 rustup target add aarch64-linux-android
 cargo build -p sayeh-ffi --target aarch64-linux-android --release
+cp target/aarch64-linux-android/release/libsayeh_ffi.so android/app/src/main/jniLibs/arm64-v8a/
 cd android && ./gradlew assembleDebug
 ```
 
