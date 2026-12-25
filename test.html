@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sayeh demo regression tests</title>
+<pre id="log">Running…</pre>
+<iframe src="index.html" title="Sayeh demo" width="850" height="600"></iframe>
+<script type="module">
+  const frame = document.querySelector("iframe");
+  const log = document.getElementById("log");
+  let failures = 0;
+  function check(ok, name) {
+    if (!ok) failures++;
+    log.textContent += "\n" + (ok ? "PASS " : "FAIL ") + name;
+  }
+
+  async function test() {
+    const doc = frame.contentDocument;
+    const get = (id) => doc.getElementById(id);
+    const visible = (id) => get(id).getClientRects().length > 0;
+    const edit = (id, value) => {
+      get(id).value = value;
+      get(id).dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    async function submit(id) {
+      const button = get(id);
+      button.click();
+      const deadline = performance.now() + 30000;
+      while (button.disabled) {
+        if (performance.now() > deadline) throw new Error(id + " timed out");
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+    }
+
+    check(visible("secret") && !visible("secret-file"), "Text mode");
+    doc.querySelector('input[value="file"]').click();
+    check(!visible("secret") && visible("secret-file"), "File mode");
+    const data = new DataTransfer();
+    data.items.add(new File([new Uint8Array([0, 255, 1])], "sample.bin"));
+    get("secret-file").files = data.files;
+    edit("cover", "سلام خوبی؟");
+    edit("hide-password", "test");
+    await submit("hide-submit");
+    doc.querySelector('[data-panel="reveal"]').click();
+    edit("reveal-password", "test");
+    await submit("reveal-submit");
+    check(visible("download-file") && get("opened").textContent.includes("sample.bin"), "Open file");
+    edit("reveal-password", "wrong");
+    check(!visible("reveal-output"), "Editing the password clears the file");
+    await submit("reveal-submit");
+    check(get("toast").textContent.includes("decryption failed") &&
+      !visible("download-file") && !get("download-file").dataset.name &&
+      !get("opened").textContent, "Failed open leaves no previous result");
+
+    doc.querySelector('[data-panel="hide"]').click();
+    doc.querySelector('input[value="text"]').click();
+    check(visible("secret") && !visible("secret-file"), "Back to text mode");
+    edit("secret", "می‌روم");
+    await submit("hide-submit");
+    doc.querySelector('[data-panel="reveal"]').click();
+    edit("reveal-password", "");
+    await submit("reveal-submit");
+    check(visible("opened") && get("opened").textContent === "می‌روم", "Open text");
+    const pending = submit("reveal-submit");
+    check(!visible("reveal-output"), "Starting another open clears the text");
+    edit("received", "changed");
+    await pending;
+    check(!visible("reveal-output") && !get("opened").textContent, "Ignore late worker results");
+    log.textContent += failures ? "\nFailures: " + failures : "\nAll tests passed";
+  }
+  window.addEventListener("load", () => test().catch((error) => {
+    log.textContent += "\nERROR " + error.message;
+  }));
+</script>
