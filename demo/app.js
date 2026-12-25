@@ -1,6 +1,7 @@
 const byId = (id) => document.getElementById(id);
 const toast = byId("toast");
 let downloadUrl;
+let revealRevision = 0;
 
 document.querySelectorAll(".tab").forEach((button) => {
   button.addEventListener("click", () => {
@@ -56,6 +57,7 @@ byId("hide-submit").addEventListener("click", async () => {
     byId("stego").value = result.text;
     byId("hide-report").textContent = JSON.stringify(result.report, null, 2);
     byId("hide-output").hidden = false;
+    clearReveal();
     byId("received").value = result.text;
     byId("inspect-text").value = result.text;
   });
@@ -63,18 +65,36 @@ byId("hide-submit").addEventListener("click", async () => {
 
 byId("copy-stego").addEventListener("click", () => copy(byId("stego").value));
 
+function clearReveal() {
+  revealRevision++;
+  byId("reveal-output").hidden = true;
+  byId("opened").textContent = "";
+  const button = byId("download-file");
+  button.hidden = true;
+  delete button.dataset.name;
+  if (downloadUrl) {
+    URL.revokeObjectURL(downloadUrl);
+    downloadUrl = undefined;
+  }
+}
+
+byId("received").addEventListener("input", clearReveal);
+byId("reveal-password").addEventListener("input", clearReveal);
+
 byId("reveal-submit").addEventListener("click", async () => {
+  clearReveal();
+  const revision = revealRevision;
   await withButton(byId("reveal-submit"), async () => {
     const result = await run("reveal", [byId("received").value, byId("reveal-password").value]);
+    // The user may have edited the inputs while the worker was running.
+    if (revision !== revealRevision) return;
     byId("reveal-password").value = "";
     byId("reveal-output").hidden = false;
-    byId("download-file").hidden = true;
     if (result.kind === "text") {
       byId("opened").textContent = result.text;
       return;
     }
     const bytes = Uint8Array.from(atob(result.bytes_base64), (character) => character.charCodeAt(0));
-    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     downloadUrl = URL.createObjectURL(new Blob([bytes]));
     const button = byId("download-file");
     button.hidden = false;
@@ -84,6 +104,7 @@ byId("reveal-submit").addEventListener("click", async () => {
 });
 
 byId("download-file").addEventListener("click", () => {
+  if (!downloadUrl) return;
   const link = document.createElement("a");
   link.href = downloadUrl;
   link.download = byId("download-file").dataset.name || "sayeh-payload.bin";

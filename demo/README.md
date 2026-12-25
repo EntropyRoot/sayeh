@@ -4,11 +4,27 @@ The demo invokes `sayeh-core` through `sayeh-wasm`. Each operation gets a fresh
 Web Worker; the worker is terminated when it returns so Argon2 never blocks the
 page's main thread and its WebAssembly memory is not retained between jobs.
 
-Build the package and serve this directory over HTTP:
+## Run the prebuilt demo
+
+Extract the web ZIP from the [latest release](https://github.com/EntropyRoot/sayeh/releases/latest).
+In the folder containing `index.html`, run the following command with Python 3.
+
+```console
+python -m http.server 8080 --bind 127.0.0.1
+```
+
+Open [the demo](http://127.0.0.1:8080/) and stop the server with Ctrl+C when done.
+For a smoke test, open [test.html](http://127.0.0.1:8080/test.html) on the same
+server. It runs text and file round trips with sample data and checks how the
+page handles failed and interrupted opens.
+
+## Build from source
+
+From the repository root, build the package and serve the demo over HTTP.
 
 ```console
 wasm-pack build sayeh-wasm --target web --release --out-dir ../demo/pkg
-python -m http.server --directory demo 8080
+python -m http.server 8080 --bind 127.0.0.1 --directory demo
 ```
 
 The release profile skips wasm-pack's bundled `wasm-opt`: version 0.13.1 ships a

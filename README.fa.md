@@ -20,17 +20,20 @@
 
 ## امتحانش کن
 
+این مثال را از ریشهٔ پروژه اجرا کن. اگر از قبل فایل `secret.txt` یا `out.txt` داری، اسم‌های دیگری انتخاب کن. متن اصلی در `secret.txt` روی دیسک می‌ماند.
+
 ```bash
 cargo build --release -p sayeh-cli
 
-sayeh hide --cover "سلام، کی میای؟" --secret "ساعت ۹ دمِ در" --output out.txt
-sayeh scan   --input out.txt      # ببین چی داخلش هست، بدون بازکردن
-sayeh reveal --input out.txt      # و بازش کن
+printf '%s' 'ساعت ۹ دمِ در' > secret.txt
+./target/release/sayeh hide --cover "سلام، کی میای؟" --secret-file secret.txt --output out.txt
+./target/release/sayeh scan --input out.txt
+./target/release/sayeh reveal --input out.txt
 ```
 
 `out.txt` را که باز کنی، همان «سلام، کی میای؟» است — با چند صد نویسهٔ نامرئی که لایش نشسته و چشم نمی‌بیندشان. رمز را موقع `hide` می‌پرسد و روی صفحه نشان نمی‌دهد.
 
-نمی‌خواهی چیزی نصب کنی؟ پوشهٔ [`demo/`](demo/) یک نسخهٔ مرورگری است که همه‌چیز را داخل خودِ صفحه اجرا می‌کند — بدون سرور، بدون اینکه داده‌ای جایی برود.
+برای امتحان نسخهٔ مرورگری، فایل ZIP وب را از [آخرین انتشار](https://github.com/EntropyRoot/sayeh/releases/latest) بگیر و طبق [راهنمای اجرای محلی](demo/README.md) بازش کن. پیام‌ها داخل مرورگر پردازش می‌شوند.
 
 ## با فارسی سر جنگ ندارد
 

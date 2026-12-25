@@ -10,10 +10,10 @@ import init, {
   stripSafe,
 } from "./pkg/sayeh_wasm.js";
 
-await init();
-
-self.onmessage = ({ data }) => {
+// Register before yielding so the first message can't arrive during WASM setup.
+self.onmessage = async ({ data }) => {
   try {
+    await init();
     const { operation, args } = data;
     let result;
     switch (operation) {

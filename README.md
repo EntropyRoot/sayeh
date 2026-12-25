@@ -25,20 +25,25 @@ the content matters, the password is what protects it.
 
 ## Try it
 
+Run this from the repository root. Pick different names if `secret.txt` or
+`out.txt` already exists. The sample leaves the original text on disk.
+
 ```bash
 cargo build --release -p sayeh-cli
 
-sayeh hide --cover "hey, you around?" --secret "9pm, back door" --output out.txt
-sayeh scan   --input out.txt      # see what's inside, without opening it
-sayeh reveal --input out.txt      # open it
+printf '%s' '9pm, back door' > secret.txt
+./target/release/sayeh hide --cover "hey, you around?" --secret-file secret.txt --output out.txt
+./target/release/sayeh scan --input out.txt
+./target/release/sayeh reveal --input out.txt
 ```
 
 Open `out.txt` and it reads "hey, you around?" — with a few hundred invisible
 characters sitting between the letters, unseen. `hide` asks for the password at
 the terminal and never echoes it.
 
-Don't want to install anything? [`demo/`](demo/) is a browser build that runs
-entirely in the page — no server, nothing leaving the tab.
+To try it in a browser, download the web ZIP from the [latest release](https://github.com/EntropyRoot/sayeh/releases/latest)
+and follow the [local server instructions](demo/README.md). The page processes
+your messages locally.
 
 ## It doesn't fight Persian
 
