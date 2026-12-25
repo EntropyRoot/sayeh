@@ -5,6 +5,23 @@ a Changelog, and release versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-25
+
+### Fixed
+
+- The browser worker now receives its first request even when WebAssembly is
+  still loading. Previously an operation could leave its button disabled.
+- Switching between text and file input shows only the selected field.
+- Reveal clears previous text and file downloads when the input changes or
+  a new attempt starts. A late response can no longer restore an old result.
+- Both quick starts use the built CLI and its supported `--secret-file` option.
+
+### Added
+
+- A prebuilt web ZIP and a browser regression test at `demo/test.html`.
+
+## [0.1.0] - 2026-08-13
+
 ### Added
 
 - Wire v4 specification and cross-implementation JSON vectors.

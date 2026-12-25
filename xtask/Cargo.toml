@@ -13,7 +13,7 @@ hex.workspace = true
 quick-xml.workspace = true
 rand_chacha.workspace = true
 rand_core.workspace = true
-sayeh-core = { version = "0.1.0", path = "../sayeh-core", features = ["contacts"] }
+sayeh-core = { version = "0.1.1", path = "../sayeh-core", features = ["contacts"] }
 serde_json.workspace = true
 sha2.workspace = true
 zeroize.workspace = true

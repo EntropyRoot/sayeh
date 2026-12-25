@@ -14,7 +14,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 base64.workspace = true
 getrandom.workspace = true
-sayeh-core = { version = "0.1.0", path = "../sayeh-core" }
+sayeh-core = { version = "0.1.1", path = "../sayeh-core" }
 serde.workspace = true
 serde_json.workspace = true
 wasm-bindgen.workspace = true
